@@ -68,6 +68,7 @@ class Solution:
         for time in employee_time:
             if not busy_time:
                 busy_time.append(time)
+                
             last = busy_time[-1]
             if time[0] <= last[1]:
                 last[1] = max(last[1], time[1])
