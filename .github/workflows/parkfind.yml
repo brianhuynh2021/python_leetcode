@@ -1,0 +1,22 @@
+name: build-and-integration
+on: [push, pull_request]
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Motorola-solutions/ParkFind
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build
+      - run: docker compose up -d --build --wait
+      - run: python3 tests/integration.py
+      - run: python3 tests/home_integration.py
+      - run: python3 tests/gateway_integration.py
+      - if: always()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v
