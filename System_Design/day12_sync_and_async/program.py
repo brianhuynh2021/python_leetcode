@@ -1,6 +1,6 @@
 import os
-
-import requests
+from urllib.error import URLError
+from urllib.request import urlopen
 
 
 def main():
@@ -8,9 +8,9 @@ def main():
 
     print("Step 1: Send request")
     try:
-        response = requests.get(url, timeout=5)
-        response.raise_for_status()
-    except requests.RequestException as exc:
+        with urlopen(url, timeout=5) as response:
+            response.read()
+    except (URLError, TimeoutError) as exc:
         print(f"Request failed: {exc}")
         return 1
 
