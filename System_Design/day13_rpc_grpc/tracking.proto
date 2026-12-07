@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package tracking.v1;
+
+service OrderTracking {
+  rpc GetOrder(OrderKey) returns (OrderState);
+  rpc TrackOrder(OrderKey) returns (stream OrderState);
+  rpc Summarize(stream OrderKey) returns (Summary);
+  rpc LookupLive(stream OrderKey) returns (stream OrderState);
+}
+
+message OrderKey {
+  string order_id = 1;
+}
+
+message OrderState {
+  string order_id = 1;
+  string status = 2;
+}
+
+message Summary {
+  int32 checked = 1;
+  int32 delivered = 2;
+}
