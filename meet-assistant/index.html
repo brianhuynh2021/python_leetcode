@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101413">
+  <title>Meet Assistant · Phiên làm việc</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell masthead">
+      <h1 class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Meet Assistant</h1>
+      <a class="jump" href="#recording">Ghi âm <span aria-hidden="true">↘</span></a>
+    </div>
+  </header>
+  <main class="shell desk">
+    <div id="resultSlot">
+      <section class="card" id="result" aria-labelledby="resultTitle">
+        <div class="result-bar"><h2 id="resultTitle"><span class="chevron-icon" aria-hidden="true">›_</span> Lời giải</h2>
+          <div class="actions"><button id="float" hidden disabled>Hiện lại khung</button><button class="primary" id="read" disabled>Đọc đề ngay</button><button id="review" disabled>Kiểm tra code</button><button id="stop" disabled>Dừng đọc</button></div>
+        </div>
+        <div class="source-area">
+          <div class="window-art" aria-hidden="true">
+            <div class="perspective">
+              <div class="back-sheet"></div>
+              <div class="front-sheet"><div class="window-bar"><i></i><i></i><i></i></div>
+                <div class="code-lines"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <i class="corner tl"></i><i class="corner br"></i>
+            </div>
+          </div>
+          <h3>Chọn nguồn đề</h3>
+          <p class="hint">Mở cửa sổ viết code hoặc tab chứa đề bài.</p>
+          <label id="credentials" hidden>Gemini API key cho phiên này
+            <input id="key" type="password" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="actions"><button class="primary" id="start" disabled>Chọn cửa sổ hoặc tab</button></div>
+          <details id="sourceOptions"><summary>Dùng đường dẫn</summary>
+            <form id="sourceForm"><label>Đường dẫn file trong repo hoặc link LeetCode
+              <input id="source" type="text" placeholder="https://leetcode.com/problems/two-sum/" required>
+            </label><button id="readSource" disabled>Đọc từ đường dẫn</button></form>
+          </details>
+        </div>
+        <div class="answer-area">
+          <p id="status" role="status">Chưa có nguồn đề.</p>
+          <div id="answer" dir="auto"></div>
+        </div>
+      </section>
+      <details id="capturePreview" hidden><summary>Xem ảnh vừa gửi Gemini</summary><canvas id="capturedFrame" aria-label="Ảnh đề bài vừa gửi"></canvas></details>
+    </div>
+    <aside aria-label="Ghi âm và công cụ">
+      <section id="recording" aria-labelledby="audioTitle">
+        <div class="module-head"><h2 id="audioTitle">Ghi âm</h2><span class="record-lamp" aria-hidden="true"></span></div>
+        <div class="dial">
+          <span id="recordClock" role="timer" aria-label="Thời lượng ghi âm">00:00</span>
+          <div class="ruler" aria-hidden="true"></div>
+        </div>
+        <label for="audioSource">Nguồn âm</label>
+        <select id="audioSource"><option value="both">Micro và tab Meet</option><option value="tab">Chỉ tab Meet</option><option value="mic">Chỉ micro</option></select>
+        <button id="recordToggle" disabled>Bắt đầu ghi âm</button>
+        <p id="recordStatus" role="status">Đang tải chức năng ghi âm…</p>
+        <button id="retryMic" type="button" hidden>Ghi riêng micro</button>
+        <div id="recordResult" hidden><audio id="recordPlayer" controls aria-label="Nghe lại bản thu"></audio><a id="recordDownload" download>Tải bản ghi</a></div>
+      </section>
+      <div class="tools" id="tools">
+        <details id="shortcuts" open hidden><summary>Phím tắt trên macOS</summary>
+          <dl><div><dt>Đọc đề</dt><dd><kbd id="readKeyHint">Option (⌥) + 1</kbd></dd></div>
+            <div><dt>Kiểm tra code</dt><dd><kbd>Option (⌥) + 2</kbd></dd></div>
+            <div><dt>Ẩn hoặc hiện khung</dt><dd><kbd id="toggleKeyHint">Shift + Enter</kbd></dd></div>
+            <div><dt>Cuộn lên</dt><dd><kbd>Option (⌥) + 4</kbd></dd></div>
+            <div><dt>Cuộn xuống</dt><dd><kbd>Option (⌥) + 5</kbd></dd></div></dl>
+          <p class="hint">Giữ phím Option (⌥) cạnh Command (⌘), rồi nhấn số ở hàng phía trên các phím chữ. Nếu dùng bàn phím Windows cắm vào Mac, phím Alt thường tương ứng với Option. Để cuộn bằng chuột, bỏ chọn “Bấm xuyên xuống trình soạn thảo”.</p>
+        </details>
+        <details id="options" hidden><summary>Tùy chỉnh khung nổi</summary>
+          <div class="settings">
+            <label>Phím đọc đề <select id="readKey"><option value="Option1">Option (⌥) + 1</option><option value="Option6">Option (⌥) + 6</option></select></label>
+            <label>Phím ẩn/hiện <select id="toggleKey"><option value="Enter" selected>Shift + Enter</option><option value="Insert">Shift + Ins</option><option value="Delete">Shift + Del</option></select></label>
+            <label>Bố cục khung <select id="size"><option value="medium" selected>Giữa lệch phải</option><option value="right">Gọn bên phải</option><option value="left">Gọn bên trái</option><option value="large">Chính giữa · Lớn</option><option value="extra">Chính giữa · Rất lớn</option></select></label>
+            <label>Độ đậm nền <output id="opacityValue">76%</output><input id="opacity" type="range" min="0" max="100" value="76"></label>
+            <label>Độ sáng nền code <output id="codeOpacityValue">65%</output><input id="codeOpacity" type="range" min="0" max="100" value="65"></label>
+            <label>Độ đậm chữ <output id="textOpacityValue">82%</output><input id="textOpacity" type="range" min="15" max="100" value="82"></label>
+            <label class="check"><input id="pass" type="checkbox" checked> Bấm xuyên xuống trình soạn thảo</label>
+            <div class="actions"><button id="lightBackground">Dễ đọc trên nền sáng</button><button id="preview">Xem mẫu</button><button id="hidePanel" disabled>Ẩn khung</button></div>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </main>
+  <video id="video" hidden muted autoplay playsinline></video>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
